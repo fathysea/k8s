@@ -1,0 +1,31 @@
+# Standard Kubernetes Ingress (if using Traefik with Ingress support)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: whoami-ingress
+  namespace: default
+  annotations:
+    # Traefik specific annotations
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    # Optional: Enable automatic HTTPS redirect
+    traefik.ingress.kubernetes.io/redirect-entry-point: https
+    # Optional: Add custom headers
+    traefik.ingress.kubernetes.io/router.middlewares: default-headers@kubernetescrd
+spec:
+  ingressClassName: traefik  # Specify Traefik as the ingress controller
+  rules:
+  - host: whoami.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: whoami-service
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - whoami.example.com
+    secretName: whoami-tls  # Optional: specify TLS secret

@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: traefik-external
+  namespace: traefik-system  # Adjust this to match your Traefik namespace
+  labels:
+    app: traefik
+spec:
+  type: NodePort
+  ports:
+    - name: web
+      port: 80
+      targetPort: 80
+      nodePort: 30080  # HAProxy will connect to this port on all nodes
+      protocol: TCP
+    - name: websecure
+      port: 443
+      targetPort: 443
+      nodePort: 30443  # For HTTPS traffic
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: traefik
+---
+# Alternative: If you want to modify existing Traefik service instead of creating new one
+# kubectl patch svc traefik -n traefik-system -p '{"spec":{"type":"NodePort","ports":[{"name":"web","port":80,"targetPort":80,"nodePort":30080,"protocol":"TCP"},{"name":"websecure","port":443,"targetPort":443,"nodePort":30443,"protocol":"TCP"}]}}'
